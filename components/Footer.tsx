@@ -9,7 +9,7 @@ const NAVIGATION: Link[] = [
   { name: "Our Work", href: "#work" },
   { name: "Services", href: "#services" },
   { name: "Podcast", href: "#podcast" },
-  { name: "Internships", href: "https://www.flolabs.international/internships", external: true },
+  { name: "Internships", href: "/careers" },
 ];
 
 /* Every FloLabs project site — see the network link list. */
@@ -33,7 +33,7 @@ const PROJECTS: Link[] = [
 ].map((p) => ({ ...p, external: true }));
 
 const COMPANY: Link[] = [
-  { name: "Careers", href: "https://www.flolabs.international/internships", external: true },
+  { name: "Careers", href: "/careers" },
   { name: "Contact Us", href: "#contact" },
   { name: "Merch", href: "https://flolabsrd.notion.site/merch-background", external: true },
 ];
@@ -101,14 +101,17 @@ const SOCIALS: Social[] = [
 
 const ext = { target: "_blank", rel: "noopener noreferrer" } as const;
 
-function FooterLinks({ title, links }: { title: string; links: Link[] }) {
+/** Prefix in-page anchors ("#work") so they resolve from routes other than the homepage. */
+const withBase = (href: string, base: string) => (href.startsWith("#") ? `${base}${href}` : href);
+
+function FooterLinks({ title, links, base = "" }: { title: string; links: Link[]; base?: string }) {
   return (
     <div className="footer-col">
       <h2 className="footer-h">{title}</h2>
       <ul>
         {links.map((l) => (
           <li key={l.name}>
-            <a href={l.href} {...(l.external ? ext : {})}>
+            <a href={withBase(l.href, base)} {...(l.external ? ext : {})}>
               {l.name}
             </a>
           </li>
@@ -118,13 +121,14 @@ function FooterLinks({ title, links }: { title: string; links: Link[] }) {
   );
 }
 
-export default function Footer() {
+/** `base` prefixes in-page anchors, e.g. "/" so links work from other routes. */
+export default function Footer({ base = "" }: { base?: string }) {
   return (
     <footer className="footer">
       <div className="footer-inner">
         <div className="footer-grid">
           <div className="footer-brandcol">
-            <a className="footer-brand" href="#top">
+            <a className="footer-brand" href={`${base}#top`}>
               <img src="/flostudios-logo.svg" alt="" aria-hidden="true" />
               FloStudios
             </a>
@@ -149,9 +153,9 @@ export default function Footer() {
             </div>
           </div>
 
-          <FooterLinks title="Navigation" links={NAVIGATION} />
+          <FooterLinks title="Navigation" links={NAVIGATION} base={base} />
           <FooterLinks title="Projects" links={PROJECTS} />
-          <FooterLinks title="Company" links={COMPANY} />
+          <FooterLinks title="Company" links={COMPANY} base={base} />
         </div>
 
         <div className="footer-tagline">Live Long and Prosper</div>
